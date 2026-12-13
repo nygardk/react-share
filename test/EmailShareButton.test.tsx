@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { EmailShareButton, buildEmailShareUrl } from '../src/EmailShareButton';
 
 describe('EmailShareButton', () => {
-  it('navigates to a mailto link instead of opening a popup', () => {
+  it.each([
+    [undefined, 'Body%0Ahttps%3A%2F%2Fexample.com'],
+    ['', 'Bodyhttps%3A%2F%2Fexample.com'],
+  ])('uses a mailto link with separator %j', (separator, expectedBody) => {
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
 
     const hrefState = { value: 'https://example.test/' };
@@ -22,7 +25,12 @@ describe('EmailShareButton', () => {
     });
 
     render(
-      <EmailShareButton body="Body" subject="Subject" url="https://example.com">
+      <EmailShareButton
+        body="Body"
+        separator={separator}
+        subject="Subject"
+        url="https://example.com"
+      >
         Share by email
       </EmailShareButton>,
     );
@@ -30,7 +38,7 @@ describe('EmailShareButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share by email' }));
 
     expect(openSpy).not.toHaveBeenCalled();
-    expect(hrefState.value).toBe('mailto:?subject=Subject&body=Body%0Ahttps%3A%2F%2Fexample.com');
+    expect(hrefState.value).toBe(`mailto:?subject=Subject&body=${expectedBody}`);
   });
 
   it('uses the shared url as the body when no body is provided', () => {

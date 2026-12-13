@@ -18,6 +18,7 @@ import { ThreadsShareButton } from '../src/ThreadsShareButton';
 import { TumblrShareButton } from '../src/TumblrShareButton';
 import { ViberShareButton } from '../src/ViberShareButton';
 import { VKShareButton } from '../src/VKShareButton';
+import { WhatsappShareButton } from '../src/WhatsappShareButton';
 import { WeiboShareButton } from '../src/WeiboShareButton';
 
 type ShareButtonCase = {
@@ -207,6 +208,27 @@ const shareButtonCases: ShareButtonCase[] = [
 ];
 
 describe('network share buttons', () => {
+  it.each([
+    ['Bluesky', BlueskyShareButton, { text: 'Read: ' }],
+    ['Viber', ViberShareButton, { message: 'Read: ' }],
+    ['WhatsApp', WhatsappShareButton, { message: 'Read: ' }],
+  ] as const)('respects an empty separator on %s', (_, Component, props) => {
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+
+    render(
+      <Component {...props} separator="" url="https://example.com">
+        Share
+      </Component>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+    expect(openSpy).toHaveBeenCalledWith(
+      expect.stringContaining('text=Read%3A%20https%3A%2F%2Fexample.com'),
+      '',
+      expect.any(String),
+    );
+  });
+
   it.each(shareButtonCases)(
     'builds the expected share URL for $children',
     ({ Component, children, expectedUrl, props }) => {

@@ -36,7 +36,7 @@ export const BlueskyShareButton = forwardRef<HTMLButtonElement, BlueskyShareButt
       networkLink={buildBlueskyShareUrl}
       opts={{
         text,
-        separator: separator || ' ',
+        separator: separator ?? ' ',
       }}
       windowHeight={460}
       windowPosition="windowCenter"

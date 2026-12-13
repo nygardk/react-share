@@ -47,7 +47,7 @@ export const EmailShareButton = forwardRef<HTMLButtonElement, EmailShareButtonPr
       opts={{
         subject,
         body,
-        separator: separator || '\n',
+        separator: separator ?? '\n',
         to,
       }}
     />

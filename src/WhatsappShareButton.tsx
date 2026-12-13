@@ -60,7 +60,7 @@ export const WhatsappShareButton = forwardRef<HTMLButtonElement, WhatsappShareBu
         opts={{
           message,
           phone,
-          separator: separator || ' ',
+          separator: separator ?? ' ',
         }}
         windowHeight={400}
         windowWidth={550}

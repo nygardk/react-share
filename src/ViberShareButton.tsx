@@ -45,7 +45,7 @@ export const ViberShareButton = forwardRef<HTMLButtonElement, ViberShareButtonPr
         networkLink={networkLink}
         opts={{
           message,
-          separator: separator || ' ',
+          separator: separator ?? ' ',
         }}
         windowHeight={460}
         windowWidth={660}

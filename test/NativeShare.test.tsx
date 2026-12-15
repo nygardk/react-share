@@ -1,4 +1,5 @@
 import React, { createRef } from 'react';
+import { renderToString } from 'react-dom/server';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,6 +68,24 @@ describe('native share', () => {
         url: 'https://example.com',
       });
     });
+  });
+
+  it('enables a server-rendered button when the browser supports native sharing', () => {
+    const button = <NativeShareButton text="Example">Share</NativeShareButton>;
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(button);
+    const serverButton = container.querySelector('button');
+    expect(serverButton).toBeDisabled();
+
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(window.navigator, 'share', { configurable: true, value: share });
+    const { getByRole } = render(button, { container, hydrate: true });
+    const hydrated = getByRole('button');
+    expect(hydrated).toBe(serverButton);
+    expect(hydrated).toBeEnabled();
+
+    fireEvent.click(hydrated);
+    expect(share).toHaveBeenCalledWith({ text: 'Example' });
   });
 
   it('forwards refs to the underlying button', () => {

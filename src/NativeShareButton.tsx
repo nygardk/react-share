@@ -1,8 +1,12 @@
-import { forwardRef } from 'react';
+import { forwardRef, useSyncExternalStore } from 'react';
 import type React from 'react';
 import cx from 'classnames';
 import { canNativeShare, shareNative, type NativeShareData } from './nativeShare';
 import { getButtonBorderRadius, hasTextContent, isPromise } from './utils/buttonHelpers';
+
+// Native sharing has no change event. Use the server snapshot during hydration.
+const subscribe = () => () => {};
+const getServerSnapshot = () => false;
 
 type NativeButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title'>;
 
@@ -43,7 +47,11 @@ export const NativeShareButton = forwardRef<HTMLButtonElement, NativeShareButton
     const shareData = { files, text, title, url };
     const fallbackAriaLabel =
       !ariaLabel && !ariaLabelledBy && !hasTextContent(children) ? 'Share' : undefined;
-    const isUnavailable = !canNativeShare(shareData);
+    const isUnavailable = !useSyncExternalStore(
+      subscribe,
+      () => canNativeShare(shareData),
+      getServerSnapshot,
+    );
 
     const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
       if (disabled) {
